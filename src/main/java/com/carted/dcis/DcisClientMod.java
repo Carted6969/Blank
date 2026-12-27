@@ -7,8 +7,8 @@ import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
@@ -57,8 +57,8 @@ public class DcisClientMod implements ClientModInitializer {
         loadConfig();
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
-            dispatcher.register(ClientCommandManager.literal("dcis-msg")
-                .then(ClientCommandManager.argument("text", StringArgumentType.greedyString()).executes(ctx -> {
+            dispatcher.register(ClientCommands.literal("dcis-msg")
+                .then(ClientCommands.argument("text", StringArgumentType.greedyString()).executes(ctx -> {
                     String text = StringArgumentType.getString(ctx, "text");
                     JsonObject pkt = new JsonObject();
                     pkt.addProperty("type", "chat");
@@ -67,8 +67,8 @@ public class DcisClientMod implements ClientModInitializer {
                     return 1;
                 })));
 
-            dispatcher.register(ClientCommandManager.literal("dcis-view")
-                .then(ClientCommandManager.argument("mode", StringArgumentType.word()).executes(ctx -> {
+            dispatcher.register(ClientCommands.literal("dcis-view")
+                .then(ClientCommands.argument("mode", StringArgumentType.word()).executes(ctx -> {
                     String mode = StringArgumentType.getString(ctx, "mode").toLowerCase();
                     if (!"on".equals(mode) && !"off".equals(mode)) {
                         localMsg("Use: /dcis-view on or /dcis-view off");
@@ -80,12 +80,12 @@ public class DcisClientMod implements ClientModInitializer {
                     return 1;
                 })));
 
-            dispatcher.register(ClientCommandManager.literal("dcis-capture")
+            dispatcher.register(ClientCommands.literal("dcis-capture")
                 .executes(ctx -> {
                     captureAndSend("");
                     return 1;
                 })
-                .then(ClientCommandManager.argument("caption", StringArgumentType.greedyString()).executes(ctx -> {
+                .then(ClientCommands.argument("caption", StringArgumentType.greedyString()).executes(ctx -> {
                     captureAndSend(StringArgumentType.getString(ctx, "caption"));
                     return 1;
                 })));
